@@ -5,13 +5,13 @@
   "type": "module",
   "license": "MIT",
   "author": "andeya <andeyalee@outlook.com>",
-  "homepage": "https://github.com/andeya/openclaw-cursor-brain#readme",
+  "homepage": "https://github.com/tboyd-eb/openclaw-cursor-brain#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/andeya/openclaw-cursor-brain.git"
+    "url": "https://github.com/tboyd-eb/openclaw-cursor-brain.git"
   },
   "bugs": {
-    "url": "https://github.com/andeya/openclaw-cursor-brain/issues"
+    "url": "https://github.com/tboyd-eb/openclaw-cursor-brain/issues"
   },
   "keywords": [
     "openclaw",

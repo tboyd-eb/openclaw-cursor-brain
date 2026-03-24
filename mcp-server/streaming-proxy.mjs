@@ -360,6 +360,7 @@ function spawnCursorAgent(userMsg, sessionKey, requestModel, { skipSession = fal
 // ── Session auto-derive from message metadata ──────────────────────────────
 
 const CONV_INFO_RE = /Conversation info \(untrusted metadata\):\s*```json\s*(\{[\s\S]*?\})\s*```/;
+const SENDER_INFO_RE = /Sender \(untrusted metadata\):\s*```json\s*(\{[\s\S]*?\})\s*```/;
 
 function extractSessionFromMeta(messages) {
   if (!Array.isArray(messages)) return null;
@@ -370,16 +371,25 @@ function extractSessionFromMeta(messages) {
       : Array.isArray(m.content) ? m.content.filter((c) => c.type === "text").map((c) => c.text).join("\n")
       : "";
     const match = text.match(CONV_INFO_RE);
-    if (!match) continue;
-    try {
-      const info = JSON.parse(match[1]);
-      if (info.is_group_chat && info.group_channel) {
-        return `auto:grp:${info.group_channel}:${info.topic_id || "main"}`;
-      }
-      if (info.sender_id) {
-        return `auto:dm:${info.sender_id}`;
-      }
-    } catch {}
+    if (match) {
+      try {
+        const info = JSON.parse(match[1]);
+        if (info.is_group_chat && info.group_channel) {
+          return `auto:grp:${info.group_channel}:${info.topic_id || "main"}`;
+        }
+        if (info.sender_id) {
+          return `auto:dm:${info.sender_id}`;
+        }
+      } catch {}
+    }
+    // Fallback: webchat/control-ui DMs don't get "Conversation info" but do get "Sender" metadata
+    const senderMatch = text.match(SENDER_INFO_RE);
+    if (senderMatch) {
+      try {
+        const sender = JSON.parse(senderMatch[1]);
+        if (sender.id) return `auto:dm:${sender.id}`;
+      } catch {}
+    }
   }
   return null;
 }
